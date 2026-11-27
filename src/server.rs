@@ -3,6 +3,7 @@ use crate::{DaemonKey, DaemonRootKey};
 use axum::Extension;
 use axum::middleware::AddExtension;
 use axum_server::accept::Accept;
+use axum_server::tls::TlsService;
 use axum_server::tls_rustls::{RustlsAcceptor, RustlsConfig};
 use core::fmt::{Debug, Formatter};
 use futures_util::future::BoxFuture;
@@ -99,7 +100,7 @@ where
     S: Send + 'static,
 {
     type Stream = TlsStream<A::Stream>;
-    type Service = AddExtension<A::Service, TlsData>;
+    type Service = AddExtension<TlsService<A::Service>, TlsData>;
     type Future = BoxFuture<'static, io::Result<(Self::Stream, Self::Service)>>;
 
     fn accept(&self, stream: I, service: S) -> Self::Future {
